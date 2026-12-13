@@ -37,6 +37,7 @@
     "accessor.AccessorMinecraftClient",
     "accessor.AccessorPlayerMoveC2SPacket",
     "meteor.MixinFriends",
+    "meteor.ProfileMixin",
     "meteor.SystemsMixin"
   ],
   "injectors": {
