@@ -19,7 +19,7 @@ public abstract class SystemsMixin {
 
     @Inject(method = "init", at = @At("HEAD"))
     private static void injectFentanyl(CallbackInfo ci) {
-        System<?> meteorSys = add(new TabConfigs("Shoreline"));
+        System<?> meteorSys = add(new TabConfigs("shoreline-addon"));
         meteorSys.init();
         meteorSys.load();
     }
