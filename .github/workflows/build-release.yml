@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "port_*"
+      - "codex/port_*"
 
   workflow_dispatch:
 
@@ -39,14 +40,15 @@ jobs:
         shell: bash
         run: |
           BRANCH="${GITHUB_REF_NAME}"
+          PORT_BRANCH="${BRANCH#codex/}"
 
-          if [[ ! "$BRANCH" =~ ^port_[0-9]+([._][0-9]+)+$ ]]; then
-            echo "This workflow must run from a port_<minecraft_version> branch."
+          if [[ ! "$PORT_BRANCH" =~ ^port_[0-9]+([._][0-9]+)+$ ]]; then
+            echo "This workflow must run from port_<minecraft_version> or codex/port_<minecraft_version>."
             echo "Current branch: $BRANCH"
             exit 1
           fi
 
-          MC="${BRANCH#port_}"
+          MC="${PORT_BRANCH#port_}"
           MC="${MC//_/.}"
           MC_MAJOR="${MC%%.*}"
 
