@@ -181,7 +181,7 @@ public class RotationManager implements Globals {
             return;
         }
         mc.player.setYRot(yaw);
-        mc.player.setXRot(Mth.clamp(pitch, -90.0f, 90.0f));
+        mc.player.setXRot(Math.clamp(pitch, -90.0f, 90.0f));
     }
 
     public void setRotationSilent(float yaw, float pitch) {

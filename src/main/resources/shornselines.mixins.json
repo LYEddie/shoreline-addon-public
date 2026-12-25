@@ -32,7 +32,6 @@
     "accessor.AccessorClientPlayerInteractionManager",
     "accessor.AccessorClientWorld",
     "accessor.AccessorEntityVelocityUpdateS2CPacket",
-    "accessor.AccessorExplosionS2CPacket",
     "accessor.AccessorFireworkRocketEntity",
     "accessor.AccessorInput",
     "accessor.AccessorKeyBinding",

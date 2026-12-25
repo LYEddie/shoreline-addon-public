@@ -16,6 +16,7 @@ import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -24,7 +25,7 @@ import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
-import net.minecraft.util.Crypt;
+import net.minecraft.util.crypto.SigningCryptoUtils;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -103,9 +104,11 @@ public class TabEvents implements Globals, Helpers {
             } else if (event.packet instanceof ClientboundExplodePacket packet
                     && (packet.center().x > 30000000 || packet.center().y > mc.level.getMaxY()
                     || packet.center().z > 30000000 || packet.center().x < -30000000
-                    || packet.center().y < mc.level.getMinY() || packet.center().z < -30000000
-                    || packet.playerKnockback().map(velocity -> Math.abs(velocity.x) > 1000
-                    || Math.abs(velocity.y) > 1000 || Math.abs(velocity.z) > 1000).orElse(false))) {
+                    || packet.center().y < mc.level.getMinY() || packet.center().z < -30000000)) {
+                event.cancel();
+            } else if (event.packet instanceof ClientboundAddEntityMotionPacket packet
+                    && (Math.abs(packet.impulse().x) > 1000 || Math.abs(packet.impulse().y) > 1000
+                    || Math.abs(packet.impulse().z) > 1000)) {
                 event.cancel();
             } else if (event.packet instanceof ClientboundSetEntityMotionPacket packet
                     && (Math.abs(packet.movement().x) > 1000 || Math.abs(packet.movement().y) > 1000
@@ -120,7 +123,7 @@ public class TabEvents implements Globals, Helpers {
     @EventHandler
     public void onMenuDisconnect(MenuDisconnectEvent event) {
         if (TabConfigs.get().illegalDisconnectConfig.get()) {
-            Managers.NETWORK.sendPacket(new ServerboundChatPacket("§", Instant.now(), Crypt.SaltSupplier.getLong(), null, new LastSeenMessages.Update(1, new BitSet(2), (byte) 0)));
+            Managers.NETWORK.sendPacket(new ServerboundChatPacket("§", Instant.now(), SigningCryptoUtils.SaltSupplier.getLong(), null, new LastSeenMessages.Update(1, new BitSet(2), (byte) 0)));
         }
     }
 

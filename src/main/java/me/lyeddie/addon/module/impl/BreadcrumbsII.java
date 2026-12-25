@@ -10,7 +10,6 @@ import meteordevelopment.meteorclient.settings.*;
 import me.lyeddie.addon.module.AddonModule;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -117,7 +116,7 @@ public class BreadcrumbsII extends AddonModule {
                 TimedPosition timedPosition = timedPositions.get(i);
                 SettingColor lineCol;
                 if (!infiniteConfig.get()) {
-                    float fade = 1.0f - Mth.clamp((System.currentTimeMillis() - timedPosition.time()) / (float) fadeTimeConfig.get(), 0.0f, 1.0f);
+                    float fade = 1.0f - Math.clamp((System.currentTimeMillis() - timedPosition.time()) / (float) fadeTimeConfig.get(), 0.0f, 1.0f);
                     lineCol = TabConfigs.get().getClampColor((int) (fade * 255.0f));
                 } else {
                     lineCol = TabConfigs.get().colorConfig.get();

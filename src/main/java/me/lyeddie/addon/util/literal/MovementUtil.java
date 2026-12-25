@@ -3,7 +3,6 @@ package me.lyeddie.addon.util.literal;
 import me.lyeddie.addon.mixin.impl.accessor.AccessorInput;
 import me.lyeddie.addon.util.Globals;
 import net.minecraft.client.player.ClientInput;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec2;
@@ -23,7 +22,7 @@ public class MovementUtil implements Globals {
     }
 
     public static void applySneak() {
-        final float modifier = Mth.clamp(0.3f + (EnchantmentUtil.getLevel(mc.player.getItemBySlot(EquipmentSlot.FEET), Enchantments.SWIFT_SNEAK) * 0.15F), 0.0f, 1.0f);
+        final float modifier = Math.clamp(0.3f + (EnchantmentUtil.getLevel(mc.player.getItemBySlot(EquipmentSlot.FEET), Enchantments.SWIFT_SNEAK) * 0.15F), 0.0f, 1.0f);
         scale(mc.player.input, modifier);
     }
 

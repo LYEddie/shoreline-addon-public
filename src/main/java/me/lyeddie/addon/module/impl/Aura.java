@@ -429,7 +429,7 @@ public class Aura extends CombatModule {
         }
         if (entityTarget != null && renderConfig.get() && (isHoldingSword() || autoSwapConfig.get() == Swap.SILENT)) {
             long currentTime = System.currentTimeMillis() - lastAttackTime;
-            float animFactor = 1.0f - Mth.clamp(currentTime / 1000f, 0.0f, 1.0f);
+            float animFactor = 1.0f - Math.clamp(currentTime / 1000f, 0.0f, 1.0f);
             int attackDelay = (int) (70.0 * animFactor);
 
             SettingColor set = TabConfigs.get().getColor();

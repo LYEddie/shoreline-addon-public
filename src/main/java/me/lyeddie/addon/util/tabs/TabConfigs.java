@@ -8,7 +8,6 @@ import meteordevelopment.meteorclient.systems.System;
 import meteordevelopment.meteorclient.systems.Systems;
 import meteordevelopment.meteorclient.utils.render.color.SettingColor;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import java.awt.Color;
 
 public class TabConfigs extends System<TabConfigs> implements Globals {
@@ -154,7 +153,7 @@ public class TabConfigs extends System<TabConfigs> implements Globals {
 
     public SettingColor getClampColor(int alpha) {
         SettingColor config = colorConfig.get();
-        return new SettingColor(config.r, config.g, config.b, Mth.clamp(alpha, 0, 255));
+        return new SettingColor(config.r, config.g, config.b, Math.clamp(alpha, 0, 255));
     }
 
     public boolean getMovementFix() {

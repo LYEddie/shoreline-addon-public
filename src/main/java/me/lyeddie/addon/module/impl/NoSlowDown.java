@@ -29,7 +29,6 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
@@ -191,7 +190,7 @@ public class NoSlowDown extends AddonModule {
                     yaw += 3.0f;
                 }
                 mc.player.setYRot(yaw);
-                mc.player.setXRot(Mth.clamp(pitch, -90.0f, 90.0f));
+                mc.player.setXRot(Math.clamp(pitch, -90.0f, 90.0f));
             }
         }
 

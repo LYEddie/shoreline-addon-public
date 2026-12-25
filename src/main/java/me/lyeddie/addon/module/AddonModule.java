@@ -11,7 +11,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
-import net.minecraft.util.Mth;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -51,7 +50,7 @@ public class AddonModule extends Module {
     }*/
 
     public SettingColor getClampColor(SettingColor set, int alpha) {
-        return new SettingColor(set.r, set.g, set.b, Mth.clamp(alpha, 0, 255));
+        return new SettingColor(set.r, set.g, set.b, Math.clamp(alpha, 0, 255));
     }
 
     public Color getSettingColor(SettingColor set) {

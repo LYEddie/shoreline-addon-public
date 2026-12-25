@@ -5,7 +5,7 @@ import me.lyeddie.addon.util.PlayerArgumentType;
 import me.lyeddie.addon.managers.Managers;
 import me.lyeddie.addon.util.Helpers;
 import meteordevelopment.meteorclient.commands.Command;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import java.util.Map;
 import java.util.concurrent.Executors;
 
@@ -16,7 +16,7 @@ public class Stats extends Command implements Helpers {
     }
 
     @Override
-    public void build(LiteralArgumentBuilder<ClientSuggestionProvider> builder) {
+    public void build(LiteralArgumentBuilder<SuggestionContext> builder) {
         builder.then(argument("player", PlayerArgumentType.player()).executes(c -> {
             String playerName = PlayerArgumentType.getPlayer(c, "player");
 

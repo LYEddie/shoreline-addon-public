@@ -7,28 +7,25 @@ import me.lyeddie.addon.events.PushFluidsEvent;
 import me.lyeddie.addon.events.PushOutOfBlocksEvent;
 import me.lyeddie.addon.managers.Managers;
 import me.lyeddie.addon.mixin.impl.accessor.AccessorBundlePacket;
-import me.lyeddie.addon.mixin.impl.accessor.AccessorClientWorld;
 import me.lyeddie.addon.mixin.impl.accessor.AccessorEntityVelocityUpdateS2CPacket;
-import me.lyeddie.addon.mixin.impl.accessor.AccessorExplosionS2CPacket;
 import me.lyeddie.addon.util.EnumFormatter;
 import me.lyeddie.addon.util.literal.PositionUtil;
 import meteordevelopment.meteorclient.events.packets.PacketEvent;
 import meteordevelopment.meteorclient.settings.*;
 import me.lyeddie.addon.module.AddonModule;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBundlePacket;
 import net.minecraft.network.protocol.game.ClientboundDamageEventPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
-import net.minecraft.network.protocol.game.ClientboundExplodePacket;
+import net.minecraft.network.protocol.game.ClientboundAddEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.projectile.FishingHook;
@@ -36,9 +33,6 @@ import net.minecraft.world.phys.Vec3;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-
-import static me.lyeddie.addon.util.Globals.RANDOM;
 
 public class VelocityII extends AddonModule {
     private static VelocityII INST;
@@ -199,72 +193,24 @@ public class VelocityII extends AddonModule {
 
                 case GRIM_V3 -> event.setCancelled(isPhased());
             }
-        } else if (event.packet instanceof ClientboundExplodePacket packet && explosionConfig.get()) {
-            if (modeConfig.get() == VelocityMode.WALLS && !isPhased()) {
-                return;
-            }
+        } else if (event.packet instanceof ClientboundAddEntityMotionPacket packet && explosionConfig.get()) {
+            ClientboundAddEntityMotionPacket adjusted = adjustExplosionImpulse(packet);
+            if (adjusted == packet) return;
 
-            switch (modeConfig.get()) {
-                case NORMAL, WALLS -> {
-                    if (horizontalConfig.get() == 0.0f && verticalConfig.get() == 0.0f) {
-                        event.cancel();
-                    } else {
-                        scaleExplosionKnockback(packet);
-                    }
-                }
-                case GRIM -> {
-                    if (!Managers.ANTICHEAT.hasPassed(100)) {
-                        return;
-                    }
-                    event.cancel();
-                    cancelVelocity = true;
-                }
-
-                case GRIM_V3 -> event.setCancelled(isPhased());
-            }
-
-            if (event.isCancelled()) {
-                mc.executeIfPossible(() -> ((AccessorClientWorld) mc.level).hookPlaySound(packet.center().x, packet.center().y, packet.center().z,
-                    SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS,
-                    4.0f, (1.0f + (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2f) * 0.7f, false, RANDOM.nextLong()));
+            event.cancel();
+            if (adjusted != null && event.connection.getPacketListener() instanceof ClientPacketListener listener) {
+                mc.execute(() -> {
+                    if (mc.getConnection() == listener) listener.handleAddEntityMotion(adjusted);
+                });
             }
         } else if (event.packet instanceof ClientboundBundlePacket packet) {
             List<Packet<?>> allowedBundle = new ArrayList<>();
 
             for (Packet<?> packet1 : packet.subPackets()) {
-                if (packet1 instanceof ClientboundExplodePacket packet2 && explosionConfig.get()) {
-                    mc.executeIfPossible(() -> ((AccessorClientWorld) mc.level).hookPlaySound(packet2.center().x, packet2.center().y, packet2.center().z,
-                        SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS,
-                        4.0f, (1.0f + (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2f) * 0.7f, false, RANDOM.nextLong()));
-
-                    if (modeConfig.get() == VelocityMode.WALLS && !isPhased()) {
-                        allowedBundle.add(packet1);
-                        continue;
-                    }
-
-                    switch (modeConfig.get()) {
-                        case NORMAL, WALLS -> {
-                            if (horizontalConfig.get() == 0.0f && verticalConfig.get() == 0.0f) {
-                                continue;
-                            } else {
-                                scaleExplosionKnockback(packet2);
-                            }
-                        }
-                        case GRIM -> {
-                            if (Managers.ANTICHEAT.hasPassed(100)) {
-                                allowedBundle.add(packet1);
-                                continue;
-                            }
-
-                            cancelVelocity = true;
-                            continue;
-                        }
-                        case GRIM_V3 -> {
-                            if (isPhased()) {
-                                continue;
-                            }
-                        }
-                    }
+                if (packet1 instanceof ClientboundAddEntityMotionPacket packet2 && explosionConfig.get()) {
+                    Packet<?> adjusted = adjustExplosionImpulse(packet2);
+                    if (adjusted != null) allowedBundle.add(adjusted);
+                    continue;
                 } else if (packet1 instanceof ClientboundSetEntityMotionPacket packet2 && knockbackConfig.get()) {
                     if (packet2.id() != mc.player.getId()) {
                         allowedBundle.add(packet1);
@@ -382,15 +328,24 @@ public class VelocityII extends AddonModule {
             blockPos -> mc.level.getBlockState(mc.player.isVisuallyCrawling() ? blockPos : blockPos.above()).canBeReplaced());
     }
 
-    private void scaleExplosionKnockback(ClientboundExplodePacket packet) {
-        packet.playerKnockback().ifPresent(knockback -> {
-            Vec3 scaled = new Vec3(
-                knockback.x * (horizontalConfig.get() / 100.0f),
-                knockback.y * (verticalConfig.get() / 100.0f),
-                knockback.z * (horizontalConfig.get() / 100.0f)
-            );
-            ((AccessorExplosionS2CPacket) (Object) packet).setPlayerKnockback(Optional.of(scaled));
-        });
+    private ClientboundAddEntityMotionPacket adjustExplosionImpulse(ClientboundAddEntityMotionPacket packet) {
+        if (packet.id() != mc.player.getId()) return packet;
+
+        return switch (modeConfig.get()) {
+            case NORMAL, WALLS -> {
+                if (modeConfig.get() == VelocityMode.WALLS && !isPhased()) yield packet;
+                if (horizontalConfig.get() == 0.0f && verticalConfig.get() == 0.0f) yield null;
+                yield new ClientboundAddEntityMotionPacket(packet.id(), packet.impulse().multiply(
+                    horizontalConfig.get() / 100.0f, verticalConfig.get() / 100.0f, horizontalConfig.get() / 100.0f));
+            }
+            case GRIM -> {
+                if (!Managers.ANTICHEAT.hasPassed(100)) yield packet;
+                cancelVelocity = true;
+                yield null;
+            }
+            case GRIM_V3 -> isPhased() ? null : packet;
+            default -> packet;
+        };
     }
 
     private boolean isPhased() {

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PauseScreen.class)
 public class MixinGameMenuScreen {
 
-    @Inject(method = "lambda$createPauseMenu$7", at = @At("HEAD"), cancellable = true, remap = false)
+    @Inject(method = "lambda$createPauseMenu$10()V", at = @At("HEAD"), cancellable = true, remap = false)
     private void hookDisconnect(CallbackInfo ci) {
         MenuDisconnectEvent menuDisconnectEvent = new MenuDisconnectEvent();
         MeteorClient.EVENT_BUS.post(menuDisconnectEvent);
